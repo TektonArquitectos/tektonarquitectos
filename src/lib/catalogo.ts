@@ -1,11 +1,11 @@
-// ─── CATÁLOGO DE PROYECTOS (renders de Tekton Arquitectos) ─────────
+﻿// ─── CATÁLOGO DE PROYECTOS (renders de Tekton Arquitectos) ─────────
 // Generado a partir del catálogo para TV. Se agregan una sola vez a la
 // base de datos (ver ensureSchema en db.ts); después se administran
 // desde el panel /admin como cualquier otro proyecto.
 import type { Project } from '@/lib/data';
 
 /** Nombre del lote de contenido: cambia el nombre solo si quieres volver a sembrar. */
-export const CATALOG_SEED_NAME = 'catalogo-renders-2026-12';
+export const CATALOG_SEED_NAME = 'catalogo-renders-2026-12-v2';
 
 export const CATALOG_PROJECTS: Project[] = [
   {

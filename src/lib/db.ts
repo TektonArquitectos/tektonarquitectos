@@ -134,23 +134,28 @@ export function ensureSchema(): Promise<void> {
  * Agrega los proyectos del catálogo de renders UNA sola vez.
  * El registro en content_seeds evita que vuelvan a aparecer si un admin
  * los edita o los borra después desde el panel.
+ *
+ * Cada paso es idempotente, así que varias instancias de Vercel pueden
+ * ejecutarlo al mismo tiempo sin duplicar nada. El lote se marca como
+ * aplicado solo al final, y un fallo aquí nunca tumba el sitio: se
+ * registra y se reintenta en el siguiente arranque.
  */
 async function seedCatalog() {
-  await sql`
-    CREATE TABLE IF NOT EXISTS content_seeds (
-      name TEXT PRIMARY KEY,
-      applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-  `;
-  // Reclamar el lote primero: si otra instancia ya lo aplicó, no hace nada.
-  const { rows: claimed } = await sql`
-    INSERT INTO content_seeds (name) VALUES (${CATALOG_SEED_NAME})
-    ON CONFLICT (name) DO NOTHING
-    RETURNING name;
-  `;
-  if (claimed.length === 0) return;
-
   try {
+    try {
+      await sql`
+        CREATE TABLE IF NOT EXISTS content_seeds (
+          name TEXT PRIMARY KEY,
+          applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+      `;
+    } catch {
+      // Carrera con otra instancia creando la misma tabla al mismo tiempo: ya existe.
+    }
+
+    const { rows: done } = await sql`SELECT 1 FROM content_seeds WHERE name = ${CATALOG_SEED_NAME};`;
+    if (done.length > 0) return;
+
     const { rows } = await sql`SELECT COALESCE(MAX(sort_order), -1) + 1 AS next FROM projects;`;
     let order = Number(rows[0]?.next ?? 0);
     for (const p of CATALOG_PROJECTS) {
@@ -160,19 +165,26 @@ async function seedCatalog() {
         ON CONFLICT (id) DO NOTHING;
       `;
     }
-    // Renders reales de proyectos que ya estaban publicados (se agregan después de sus imágenes actuales).
+    // Renders reales de proyectos que ya estaban publicados: se agregan, en orden,
+    // después de sus imágenes actuales y sin repetir las que ya tenga.
     for (const m of CATALOG_MERGES) {
       await sql`
         UPDATE projects
-        SET images = images || ARRAY(SELECT unnest(${toPgArray(m.images)}::text[]) EXCEPT SELECT unnest(images)),
+        SET images = images || ARRAY(
+              SELECT u FROM unnest(${toPgArray(m.images)}::text[]) WITH ORDINALITY AS t(u, n)
+              WHERE u <> ALL(images) ORDER BY n
+            ),
             updated_at = now()
         WHERE id = ${m.id};
       `;
     }
+
+    await sql`
+      INSERT INTO content_seeds (name) VALUES (${CATALOG_SEED_NAME})
+      ON CONFLICT (name) DO NOTHING;
+    `;
   } catch (err) {
-    // Liberar el lote para reintentar en el siguiente arranque.
-    await sql`DELETE FROM content_seeds WHERE name = ${CATALOG_SEED_NAME};`;
-    throw err;
+    console.warn("No se pudo agregar el catálogo de proyectos (se reintentará):", (err as Error).message);
   }
 }
 
