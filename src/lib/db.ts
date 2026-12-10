@@ -1,4 +1,5 @@
 import { sql } from "@vercel/postgres";
+import { neonConfig } from "@neondatabase/serverless";
 import bcrypt from "bcryptjs";
 import { PROJECTS, BLOG_SEED } from "@/lib/data";
 import { CATALOG_PROJECTS, CATALOG_MERGES, CATALOG_SEED_NAME } from "@/lib/catalogo";
@@ -9,6 +10,12 @@ import { CATALOG_PROJECTS, CATALOG_MERGES, CATALOG_SEED_NAME } from "@/lib/catal
 // localStorage, así que los cambios se ven para todos los
 // visitantes de inmediato, desde cualquier dispositivo.
 // ─────────────────────────────────────────────────────────────
+
+// @vercel/postgres envía cada consulta como fetch() y Next.js 14 guarda esas
+// respuestas en su caché de datos: el sitio seguía mostrando resultados viejos
+// aunque la base de datos ya tuviera cambios. Toda consulta va sin caché.
+neonConfig.fetchFunction = (input: RequestInfo | URL, init?: RequestInit) =>
+  fetch(input, { ...init, cache: "no-store" });
 
 let schemaReady: Promise<void> | null = null;
 
