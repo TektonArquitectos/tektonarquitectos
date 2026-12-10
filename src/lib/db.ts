@@ -1,6 +1,7 @@
 import { sql } from "@vercel/postgres";
 import bcrypt from "bcryptjs";
 import { PROJECTS, BLOG_SEED } from "@/lib/data";
+import { CATALOG_PROJECTS, CATALOG_MERGES, CATALOG_SEED_NAME } from "@/lib/catalogo";
 
 // ─────────────────────────────────────────────────────────────
 // Capa de acceso a datos (Vercel Postgres).
@@ -111,6 +112,8 @@ export function ensureSchema(): Promise<void> {
         }
       }
 
+      await seedCatalog();
+
       const { rows: blogRows } = await sql`SELECT COUNT(*)::int AS count FROM blog_posts;`;
       if (blogRows[0]?.count === 0) {
         for (let i = 0; i < BLOG_SEED.length; i++) {
@@ -125,6 +128,52 @@ export function ensureSchema(): Promise<void> {
     })();
   }
   return schemaReady;
+}
+
+/**
+ * Agrega los proyectos del catálogo de renders UNA sola vez.
+ * El registro en content_seeds evita que vuelvan a aparecer si un admin
+ * los edita o los borra después desde el panel.
+ */
+async function seedCatalog() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS content_seeds (
+      name TEXT PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `;
+  // Reclamar el lote primero: si otra instancia ya lo aplicó, no hace nada.
+  const { rows: claimed } = await sql`
+    INSERT INTO content_seeds (name) VALUES (${CATALOG_SEED_NAME})
+    ON CONFLICT (name) DO NOTHING
+    RETURNING name;
+  `;
+  if (claimed.length === 0) return;
+
+  try {
+    const { rows } = await sql`SELECT COALESCE(MAX(sort_order), -1) + 1 AS next FROM projects;`;
+    let order = Number(rows[0]?.next ?? 0);
+    for (const p of CATALOG_PROJECTS) {
+      await sql`
+        INSERT INTO projects (id, title, description, images, location, area, project_date, category, badge, sort_order)
+        VALUES (${p.id}, ${p.title}, ${p.description}, ${toPgArray(p.images)}::text[], ${p.location}, ${p.area}, ${p.year}, ${p.category}, ${p.badge}, ${order++})
+        ON CONFLICT (id) DO NOTHING;
+      `;
+    }
+    // Renders reales de proyectos que ya estaban publicados (se agregan después de sus imágenes actuales).
+    for (const m of CATALOG_MERGES) {
+      await sql`
+        UPDATE projects
+        SET images = images || ARRAY(SELECT unnest(${toPgArray(m.images)}::text[]) EXCEPT SELECT unnest(images)),
+            updated_at = now()
+        WHERE id = ${m.id};
+      `;
+    }
+  } catch (err) {
+    // Liberar el lote para reintentar en el siguiente arranque.
+    await sql`DELETE FROM content_seeds WHERE name = ${CATALOG_SEED_NAME};`;
+    throw err;
+  }
 }
 
 export { sql };

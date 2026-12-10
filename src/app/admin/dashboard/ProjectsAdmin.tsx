@@ -149,7 +149,7 @@ export default function ProjectsAdmin() {
               </div>
               <div className="p-4">
                 <h4 className="font-display font-bold text-sm text-carbon leading-snug mb-1 line-clamp-2">{p.title}</h4>
-                <p className="text-titanium text-xs mb-3">{p.location} · {p.year}</p>
+                <p className="text-titanium text-xs mb-3">{[p.location, p.year].filter(Boolean).join(' · ')}</p>
                 <div className="flex items-center gap-3 text-xs text-titanium mb-3">
                   <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> {p.likes}</span>
                   <span className="flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> {p.comments}</span>
@@ -198,12 +198,12 @@ export default function ProjectsAdmin() {
                 </div>
                 <div>
                   <label className="text-xs font-display font-semibold uppercase tracking-wide text-titanium mb-1.5 block">Metros cuadrados</label>
-                  <input required placeholder="p. ej. 180 m²" value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))}
+                  <input placeholder="p. ej. 180 m²" value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))}
                     className="w-full border border-bone bg-bone rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-cta" />
                 </div>
                 <div>
                   <label className="text-xs font-display font-semibold uppercase tracking-wide text-titanium mb-1.5 block">Fecha</label>
-                  <input required placeholder="p. ej. 2025" value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
+                  <input placeholder="p. ej. 2025" value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
                     className="w-full border border-bone bg-bone rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-cta" />
                 </div>
                 <div>

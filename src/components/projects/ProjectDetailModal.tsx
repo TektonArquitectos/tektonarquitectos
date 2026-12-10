@@ -219,8 +219,8 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
             </div>
 
             <div className="flex flex-wrap gap-2 pl-9">
-              <span className="flex items-center gap-1 bg-bone text-titanium text-[11px] px-2.5 py-1 rounded-full"><Ruler className="w-3 h-3" /> {project.area}</span>
-              <span className="flex items-center gap-1 bg-bone text-titanium text-[11px] px-2.5 py-1 rounded-full"><Calendar className="w-3 h-3" /> {project.year}</span>
+              {project.area && <span className="flex items-center gap-1 bg-bone text-titanium text-[11px] px-2.5 py-1 rounded-full"><Ruler className="w-3 h-3" /> {project.area}</span>}
+              {project.year && <span className="flex items-center gap-1 bg-bone text-titanium text-[11px] px-2.5 py-1 rounded-full"><Calendar className="w-3 h-3" /> {project.year}</span>}
               <span className="flex items-center gap-1 bg-bone text-titanium text-[11px] px-2.5 py-1 rounded-full"><MapPin className="w-3 h-3" /> {project.location}</span>
             </div>
 

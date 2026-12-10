@@ -95,7 +95,7 @@ export default function ProyectosPageClient() {
                     <h4 className="font-display font-bold text-sm sm:text-base text-carbon mb-1.5 leading-snug">{p.title}</h4>
                     <p className="text-titanium text-xs flex items-center gap-1.5">
                       <svg className="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5c0 3.5 5 9 5 9s5-5.5 5-9a5 5 0 00-5-5zm0 6.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" /></svg>
-                      {p.location} · {p.year}
+                      {[p.location, p.year].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                 </motion.div>
@@ -144,7 +144,7 @@ export default function ProyectosPageClient() {
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 p-4 group-hover:opacity-0 transition-opacity">
                     <h4 className="font-display font-bold text-white text-sm">{p.title}</h4>
-                    <p className="text-white/70 text-xs mt-0.5">{p.location} · {p.year}</p>
+                    <p className="text-white/70 text-xs mt-0.5">{[p.location, p.year].filter(Boolean).join(' · ')}</p>
                   </div>
                 </motion.div>
               </ScrollReveal>
