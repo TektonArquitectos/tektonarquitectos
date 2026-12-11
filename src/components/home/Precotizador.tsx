@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import { PRECOT_TYPES } from '@/lib/data';
 import { useSearchParams, usePathname } from 'next/navigation';
-import { trackPrecotizadorStart, trackPrecotizadorComplete, trackWhatsAppClick } from '@/lib/analytics';
+import { trackPrecotizadorStart, trackPrecotizadorComplete, trackWhatsAppClick, trackEvent } from '@/lib/analytics';
+import { enviarSolicitud, nuevoIdEnvio } from '@/lib/atribucion';
+import { TELEFONO_PRINCIPAL } from '@/lib/negocio';
 
 // ── Before/After hover card (desktop: hover reveals after; any device: selected stays on after) ──
 function TypeCard({ item, selected, onClick }: {
@@ -109,6 +111,10 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
   const [answers, setAnswers] = useState<Answers>({ tipo:'', terreno:'', escala:'', estilos:[], inversion:'' });
   const [form, setForm] = useState({ nombre:'', tel:'', notas:'' });
   const [waUrl, setWaUrl] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState('');
+  // Mismo identificador en cada reintento: el servidor no duplica la solicitud.
+  const envioId = useRef(nuevoIdEnvio());
 
   // % que inicia el pre-cotizador: primera vez que avanza del paso 1 al 2
   const goToStep = (n: number) => {
@@ -134,13 +140,14 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
     { label:t.precot.inv4, sub:t.precot.inv4s },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (enviando) return;
     const tipoLabel: Record<string,string> = {
       residencial:'residencial', desarrollo:'un desarrollo inmobiliario',
       comercial:'comercial', industrial:'industrial', 'obra-publica':'de obra pública',
     };
-    const terrenoTxt = answers.terreno === 'si' ? 'ya cuento con el terreno' : 'aún busco el terreno';
+    const terrenoTxt = answers.terreno === 'si' ? 'ya cuento con el terreno' : answers.terreno === 'nose' ? 'aún no tengo claro lo del terreno' : 'aún busco el terreno';
     const estilosTxt = answers.estilos.length ? ` con estilo ${answers.estilos.join(', ')}` : '';
     const notasTxt = form.notas ? ` Notas adicionales: ${form.notas}.` : '';
     const msgText = [
@@ -154,13 +161,36 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
       `Me gustaría que revisen mi proyecto. 🏗️`,
     ].filter(Boolean).join(' ');
     const url = `https://wa.me/527711964068?text=${encodeURIComponent(msgText)}`;
-    // Se abre dentro del mismo clic: si se abre después (con setTimeout), los
-    // navegadores de celular lo bloquean como ventana emergente y el cliente se pierde.
-    window.open(url, '_blank');
     setWaUrl(url);
-    trackPrecotizadorComplete(source, { project_type: answers.tipo, scale: answers.escala, investment: answers.inversion });
-    trackWhatsAppClick('precotizador_complete');
-    setDone(true);
+    setEnviando(true);
+    setErrorEnvio('');
+    try {
+      // Primero se guarda la solicitud; solo entonces se muestra el éxito.
+      await enviarSolicitud({
+        submission_id: envioId.current,
+        nombre: form.nombre,
+        contacto: form.tel,
+        necesidad: form.notas,
+        perfil: params?.get('perfil') ?? '',
+        categoria: answers.tipo,
+        project_id: params?.get('proyecto') ?? undefined,
+        formulario: source,
+        detalles: {
+          tipo: answers.tipo,
+          terreno: answers.terreno,
+          escala: answers.escala,
+          estilos: answers.estilos.join(', '),
+          inversion: answers.inversion,
+        },
+      });
+      trackPrecotizadorComplete(source, { project_type: answers.tipo, scale: answers.escala, investment: answers.inversion });
+      trackEvent('form_submit_success', { form_name: source, project_type: answers.tipo });
+      setDone(true);
+    } catch (err) {
+      setErrorEnvio((err as Error).message);
+    } finally {
+      setEnviando(false);
+    }
   };
 
   if (done) return (
@@ -169,7 +199,7 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
       <h3 className="font-display font-bold text-lg sm:text-xl text-carbon mb-2">{t.precot.successTitle}</h3>
       <p className="text-titanium text-sm mb-6 max-w-sm mx-auto">{t.precot.successSub}</p>
       <div className="flex flex-col items-center gap-3">
-        <a href={waUrl} target="_blank" rel="noreferrer"
+        <a href={waUrl} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppClick('precotizador_exito')}
           className="inline-flex items-center gap-2 bg-[#25D366] text-white font-display font-bold text-sm px-6 py-3 rounded-lg hover:bg-[#1fa854] transition-colors">
           {t.precot.reopenWa}
         </a>
@@ -248,6 +278,10 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
               </button>
             ))}
           </div>
+          <button type="button" onClick={() => { setAnswers(x => ({...x, terreno:'nose'})); setStep(2); }}
+            className={`w-full mb-2 text-sm font-semibold py-2 rounded-xl border ${answers.terreno==='nose' ? 'border-green-cta text-green-arch' : 'border-transparent text-titanium hover:text-carbon'}`}>
+            Aún no lo sé
+          </button>
           <button disabled={!answers.terreno} onClick={() => setStep(2)}
             className="w-full bg-green-cta text-white font-display font-bold text-sm py-3 rounded-xl hover:bg-green-arch transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
             Siguiente →
@@ -369,9 +403,14 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
               {t.precot.privacy}{' '}
               <a href="/aviso-privacidad" className="text-green-arch underline">{t.privacy}</a>
             </p>
-            <button type="submit"
-              className="w-full bg-green-cta text-white font-display font-bold text-sm py-3.5 rounded-xl hover:bg-green-arch transition-colors">
-              {t.precot.send}
+            {errorEnvio && (
+              <p role="alert" className="text-red-700 text-xs bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {errorEnvio} También puedes llamarnos al <a className="underline" href={TELEFONO_PRINCIPAL.href}>{TELEFONO_PRINCIPAL.visible}</a>.
+              </p>
+            )}
+            <button type="submit" disabled={enviando}
+              className="w-full bg-green-cta text-white font-display font-bold text-sm py-3.5 rounded-xl hover:bg-green-arch transition-colors disabled:opacity-60">
+              {enviando ? 'Guardando tu solicitud…' : errorEnvio ? 'Reintentar el envío' : t.precot.send}
             </button>
           </form>
         </Step>

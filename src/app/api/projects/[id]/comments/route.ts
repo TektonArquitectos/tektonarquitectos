@@ -6,9 +6,10 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const comments = await getComments(params.id);
-    return NextResponse.json({ comments });
+    return NextResponse.json({ comments }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (err) {
-    return NextResponse.json({ comments: [] });
+    console.error("Comments read error:", err);
+    return NextResponse.json({ comments: [], error: "No se pudieron cargar los comentarios." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 

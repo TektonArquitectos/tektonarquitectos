@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { nanoid } from "nanoid";
 import { requireAdmin } from "@/lib/auth";
-import { getPublicProjects, createProject } from "@/lib/projects";
+import { getAllProjectsAdmin, createProject } from "@/lib/projects";
+import { leerProyecto } from "@/lib/projectInput";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  const projects = await getPublicProjects();
+  const projects = await getAllProjectsAdmin();
   return NextResponse.json({ projects });
 }
 
@@ -17,23 +19,16 @@ export async function POST(req: NextRequest) {
   if (!admin) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
 
   try {
-    const data = await req.json();
-    if (!data.title || !data.images?.length) {
+    const data = leerProyecto(await req.json());
+    if (!data.title || !data.images.length) {
       return NextResponse.json({ error: "Título e imágenes son requeridos." }, { status: 400 });
     }
     const id = `p-${nanoid(10)}`;
-    await createProject({
-      id,
-      title: data.title,
-      description: data.description ?? "",
-      images: data.images,
-      location: data.location ?? "",
-      area: data.area ?? "",
-      year: data.year ?? "",
-      category: data.category ?? "residencial",
-      badge: data.badge ?? "",
-    });
-    return NextResponse.json({ ok: true, id });
+    const slug = await createProject({ ...data, id });
+    revalidatePath("/proyectos");
+    revalidatePath(`/proyectos/${slug}`);
+    revalidatePath("/sitemap.xml");
+    return NextResponse.json({ ok: true, id, slug });
   } catch (err) {
     console.error("Create project error:", err);
     return NextResponse.json(

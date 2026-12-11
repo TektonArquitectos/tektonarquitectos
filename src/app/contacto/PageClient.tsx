@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import ConsultaRapida from '@/components/leads/ConsultaRapida';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import ScrollReveal from '@/components/ui/ScrollReveal';
@@ -64,19 +65,9 @@ const INFO_ITEMS = [
 
 export default function ContactoPageClient() {
   const { t } = useLanguage();
-  const [form, setForm] = useState({ nombre:'', tel:'', tipo:'' });
-  const [sent, setSent] = useState(false);
-  const tipos = t.tipos as string[];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const msg = encodeURIComponent(`Hola Tekton! Soy ${form.nombre}. Tel: ${form.tel}. Me interesa: ${form.tipo}.`);
-    window.open(`https://wa.me/527711964068?text=${msg}`, '_blank');
-    trackFormSubmit('contacto_form', { interest_type: form.tipo });
-    trackWhatsAppClick('contact_form_submit');
-    setSent(true);
-    setTimeout(() => setSent(false), 5000);
-  };
+  // Si llega desde un caso o un filtro de /proyectos, se conserva el perfil elegido.
+  const [perfilUrl, setPerfilUrl] = useState('');
+  useEffect(() => { setPerfilUrl(new URLSearchParams(window.location.search).get('perfil') ?? ''); }, []);
 
   return (
     <section className="bg-bone pt-28 sm:pt-36 pb-16 sm:pb-24 min-h-screen">
@@ -95,43 +86,7 @@ export default function ContactoPageClient() {
           {/* ── Form ── */}
           <ScrollReveal>
             <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm">
-              {sent ? (
-                <div className="text-center py-10">
-                  <div className="w-14 h-14 rounded-full bg-green-cta/15 text-green-cta text-2xl flex items-center justify-center mx-auto mb-4">✓</div>
-                  <h3 className="font-display font-bold text-lg text-carbon mb-2">¡Mensaje enviado!</h3>
-                  <p className="text-titanium text-sm">WhatsApp abierto. Te contactamos pronto.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label className="block font-display font-semibold text-sm text-carbon mb-1.5">{t.contacto.nombre} *</label>
-                    <input required value={form.nombre} onChange={e=>setForm(f=>({...f,nombre:e.target.value}))}
-                      placeholder="¿Cómo te llamas?"
-                      className="w-full border border-bone bg-bone rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-green-cta transition-colors font-body" />
-                  </div>
-                  <div>
-                    <label className="block font-display font-semibold text-sm text-carbon mb-1.5">{t.contacto.tel} *</label>
-                    <input required value={form.tel} onChange={e=>setForm(f=>({...f,tel:e.target.value}))}
-                      placeholder="10 dígitos" type="tel"
-                      className="w-full border border-bone bg-bone rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-green-cta transition-colors font-body" />
-                  </div>
-                  <div>
-                    <label className="block font-display font-semibold text-sm text-carbon mb-1.5">{t.contacto.tipo} *</label>
-                    <select required value={form.tipo} onChange={e=>setForm(f=>({...f,tipo:e.target.value}))}
-                      className="w-full border border-bone bg-bone rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-green-cta transition-colors font-body appearance-none">
-                      <option value="">{t.contacto.tipoPlaceholder}</option>
-                      {tipos.map((tp: string) => <option key={tp}>{tp}</option>)}
-                    </select>
-                  </div>
-                  <button type="submit"
-                    className="w-full bg-green-cta text-white font-display font-bold text-sm py-4 rounded-xl hover:bg-green-arch transition-colors">
-                    {t.contacto.send}
-                  </button>
-                  <p className="text-xs text-titanium text-center">
-                    <Link href="/aviso-privacidad" className="text-green-arch underline">{t.privacy}</Link>
-                  </p>
-                </form>
-              )}
+              <ConsultaRapida key={perfilUrl} formulario="contacto" perfil={perfilUrl} />
 
               {/* Direct WA */}
               <div className="mt-5 pt-5 border-t border-bone">

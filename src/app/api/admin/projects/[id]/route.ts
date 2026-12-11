@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { updateProject, deleteProject } from "@/lib/projects";
+import { updateProject, deleteProject, getProjectById } from "@/lib/projects";
+import { leerProyecto } from "@/lib/projectInput";
 
 export const dynamic = "force-dynamic";
 
@@ -9,21 +11,16 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   if (!admin) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
 
   try {
-    const data = await req.json();
-    if (!data.title || !data.images?.length) {
+    const data = leerProyecto(await req.json());
+    if (!data.title || !data.images.length) {
       return NextResponse.json({ error: "Título e imágenes son requeridos." }, { status: 400 });
     }
-    await updateProject(params.id, {
-      title: data.title,
-      description: data.description ?? "",
-      images: data.images,
-      location: data.location ?? "",
-      area: data.area ?? "",
-      year: data.year ?? "",
-      category: data.category ?? "residencial",
-      badge: data.badge ?? "",
-    });
-    return NextResponse.json({ ok: true });
+    const slug = await updateProject(params.id, data);
+    // La ficha y el índice se regeneran al momento; si se retiró, deja de mostrarse.
+    revalidatePath("/proyectos");
+    if (slug) revalidatePath(`/proyectos/${slug}`);
+    revalidatePath("/sitemap.xml");
+    return NextResponse.json({ ok: true, slug });
   } catch (err) {
     console.error("Update project error:", err);
     return NextResponse.json({ error: "No se pudo actualizar el proyecto." }, { status: 500 });
@@ -35,7 +32,10 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if (!admin) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
 
   try {
+    const p = await getProjectById(params.id);
     await deleteProject(params.id);
+    revalidatePath("/proyectos");
+    if (p?.slug) revalidatePath(`/proyectos/${p.slug}`);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete project error:", err);

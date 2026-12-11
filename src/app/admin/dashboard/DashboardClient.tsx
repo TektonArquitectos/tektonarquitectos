@@ -2,16 +2,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Building2, Newspaper, Users, LogOut } from "lucide-react";
+import { Building2, Newspaper, Users, LogOut, Inbox } from "lucide-react";
 import ProjectsAdmin from "./ProjectsAdmin";
 import BlogAdmin from "./BlogAdmin";
 import AdminsAdmin from "./AdminsAdmin";
+import LeadsAdmin from "./LeadsAdmin";
 
-type Tab = "proyectos" | "blog" | "admins";
+type Tab = "solicitudes" | "proyectos" | "blog" | "admins";
 
 export default function DashboardClient({ email }: { email: string }) {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("proyectos");
+  const [tab, setTab] = useState<Tab>("solicitudes");
 
   const logout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
@@ -20,6 +21,7 @@ export default function DashboardClient({ email }: { email: string }) {
   };
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: "solicitudes", label: "Solicitudes", icon: <Inbox className="w-4 h-4" /> },
     { id: "proyectos", label: "Proyectos", icon: <Building2 className="w-4 h-4" /> },
     { id: "blog", label: "Blog", icon: <Newspaper className="w-4 h-4" /> },
     { id: "admins", label: "Administradores", icon: <Users className="w-4 h-4" /> },
@@ -59,6 +61,7 @@ export default function DashboardClient({ email }: { email: string }) {
 
       {/* Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        {tab === "solicitudes" && <LeadsAdmin currentEmail={email} />}
         {tab === "proyectos" && <ProjectsAdmin />}
         {tab === "blog" && <BlogAdmin />}
         {tab === "admins" && <AdminsAdmin currentEmail={email} />}

@@ -6,23 +6,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import Link from 'next/link';
 import ProjectDetailModal, { ModalProject } from '@/components/projects/ProjectDetailModal';
+import { useProjects } from '@/lib/useProjects';
 
 // ── Draggable Carousel ─────────────────────────────────────────
 export default function ProjectCarousel() {
   const { t } = useLanguage();
   const trackRef = useRef<HTMLDivElement>(null);
-  const [projects, setProjects] = useState<ModalProject[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { projects, loading, actualizarStats } = useProjects(6);
   const [selected, setSelected] = useState<ModalProject | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragState = useRef({ startX:0, scrollLeft:0, lastX:0, velocity:0, raf:0 });
-
-  useEffect(() => {
-    fetch('/api/projects')
-      .then(r => r.json())
-      .then(d => setProjects((d.projects ?? []).slice(0, 6)))
-      .finally(() => setLoading(false));
-  }, []);
 
   const badgeColor: Record<string,string> = {
     residencial:'bg-green-cta', comercial:'bg-gold !text-carbon',
@@ -148,7 +141,7 @@ export default function ProjectCarousel() {
 
       {/* Modal */}
       <AnimatePresence>
-        {selected && <ProjectDetailModal project={selected} onClose={()=>setSelected(null)} />}
+        {selected && <ProjectDetailModal project={selected} onClose={()=>setSelected(null)} onStats={s => actualizarStats(selected.id, s)} />}
       </AnimatePresence>
     </>
   );

@@ -13,6 +13,8 @@ import { trackEvent } from "@/lib/analytics";
 
 export interface ModalProject {
   id: string;
+  /** URL permanente de la ficha: /proyectos/<slug>. */
+  slug?: string;
   title: string;
   description: string;
   images: string[];
@@ -23,6 +25,7 @@ export interface ModalProject {
   badge: string;
   likes: number;
   comments: number;
+  shares?: number;
 }
 
 interface Comment {
@@ -44,7 +47,14 @@ function timeAgo(dateStr: string, lang: string): string {
   return new Date(dateStr).toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short" });
 }
 
-export default function ProjectDetailModal({ project, onClose }: { project: ModalProject; onClose: () => void }) {
+export type StatsUpdate = Partial<Pick<ModalProject, "likes" | "comments" | "shares">>;
+
+export default function ProjectDetailModal({ project, onClose, onStats }: {
+  project: ModalProject;
+  onClose: () => void;
+  /** Avisa a la lista cuando cambian los contadores, para que no muestre números viejos al cerrar. */
+  onStats?: (s: StatsUpdate) => void;
+}) {
   const { lang } = useLanguage();
   const [imgIdx, setImgIdx] = useState(0);
   const [likes, setLikes] = useState(project.likes);
@@ -57,6 +67,8 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
   const [posting, setPosting] = useState(false);
   const [saved, setSaved] = useState(false);
   const [burst, setBurst] = useState(false);
+  const [shares, setShares] = useState(project.shares ?? 0);
+  const [aviso, setAviso] = useState("");
 
   const visitorId = getVisitorId();
 
@@ -65,18 +77,47 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
     industrial: "bg-carbon", "obra-publica": "bg-green-arch", otros: "bg-titanium",
   };
 
-  const loadComments = useCallback(async () => {
-    setCommentsLoading(true);
+  const mostrarAviso = (texto: string) => {
+    setAviso(texto);
+    setTimeout(() => setAviso(""), 4000);
+  };
+
+  // Comentarios y contadores se piden SIN caché cada vez que se abre el proyecto
+  // (y cada 20 s mientras siga abierto), así todos ven lo que hicieron los demás.
+  const loadComments = useCallback(async (silencioso = false) => {
+    if (!silencioso) setCommentsLoading(true);
     try {
-      const res = await fetch(`/api/projects/${project.id}/comments`);
+      const res = await fetch(`/api/projects/${project.id}/comments`, { cache: "no-store" });
       const data = await res.json();
-      setComments(data.comments ?? []);
+      if (res.ok) setComments(data.comments ?? []);
+    } catch {
+      // Sin conexión: se conserva lo que ya se mostraba.
     } finally {
-      setCommentsLoading(false);
+      if (!silencioso) setCommentsLoading(false);
     }
   }, [project.id]);
 
-  useEffect(() => { loadComments(); }, [loadComments]);
+  const loadStats = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/projects/${project.id}/stats?visitorId=${encodeURIComponent(visitorId)}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      setLikes(data.likes);
+      setShares(data.shares);
+      if (typeof data.liked === "boolean") setLiked(data.liked);
+      onStats?.({ likes: data.likes, comments: data.comments, shares: data.shares });
+    } catch {
+      // Se conservan los contadores que ya había.
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.id, visitorId]);
+
+  useEffect(() => {
+    loadComments();
+    loadStats();
+    const iv = setInterval(() => { loadStats(); loadComments(true); }, 20000);
+    return () => clearInterval(iv);
+  }, [loadComments, loadStats]);
 
   const toggleLike = async () => {
     if (likeBusy) return;
@@ -92,10 +133,15 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
         body: JSON.stringify({ visitorId, action: nextLiked ? "like" : "unlike" }),
       });
       const data = await res.json();
-      if (res.ok) { setLikes(data.likes); setLiked(data.liked); }
+      if (!res.ok) throw new Error(data.error);
+      setLikes(data.likes);
+      setLiked(data.liked);
+      onStats?.({ likes: data.likes });
     } catch {
+      // Antes el corazón se quedaba marcado aunque no se hubiera guardado.
       setLiked(!nextLiked);
       setLikes(l => l - (nextLiked ? 1 : -1));
+      mostrarAviso("No se pudo guardar tu me gusta. Intenta de nuevo.");
     } finally {
       setLikeBusy(false);
     }
@@ -114,25 +160,47 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
         body: JSON.stringify({ authorName: name.trim(), comment: commentText.trim() }),
       });
       const data = await res.json();
-      if (res.ok) {
-        setComments(c => [...c, data.comment]);
-        setCommentText("");
-        trackEvent("project_comment", { project_id: project.id });
-      }
+      if (!res.ok) throw new Error(data.error);
+      setComments(c => [...c, data.comment]);
+      onStats?.({ comments: comments.length + 1 });
+      setCommentText("");
+      trackEvent("project_comment", { project_id: project.id });
+    } catch (err) {
+      mostrarAviso((err as Error).message || "No se pudo publicar tu comentario. Intenta de nuevo.");
     } finally {
       setPosting(false);
     }
   };
 
+  const registrarCompartido = async () => {
+    setShares(s => s + 1);
+    try {
+      const res = await fetch(`/api/projects/${project.id}/share`, { method: "POST" });
+      const data = await res.json();
+      if (res.ok) { setShares(data.shares); onStats?.({ shares: data.shares }); }
+    } catch {
+      // El enlace ya se compartió; si falla el conteo no molestamos al visitante.
+    }
+  };
+
   const handleShare = async () => {
-    const url = `${window.location.origin}/proyectos#${project.id}`;
+    const url = project.slug ? `${window.location.origin}/proyectos/${project.slug}` : `${window.location.origin}/proyectos`;
     if (navigator.share) {
-      try { await navigator.share({ title: project.title, url }); } catch {}
+      try {
+        await navigator.share({ title: project.title, url });
+      } catch {
+        return; // Canceló el menú de compartir: no cuenta.
+      }
     } else {
-      await navigator.clipboard.writeText(url);
-      alert(lang === "en" ? "Link copied!" : "¡Enlace copiado!");
+      try {
+        await navigator.clipboard.writeText(url);
+        mostrarAviso("¡Enlace copiado! Pégalo donde quieras compartirlo.");
+      } catch {
+        return;
+      }
     }
     trackEvent("project_share", { project_id: project.id });
+    registrarCompartido();
   };
 
   const prev = () => setImgIdx(i => (i - 1 + project.images.length) % project.images.length);
@@ -218,6 +286,11 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
                 {" — "}{project.description}
               </p>
             </div>
+            {project.slug && typeof window !== "undefined" && !window.location.pathname.startsWith(`/proyectos/${project.slug}`) && (
+              <a href={`/proyectos/${project.slug}`} className="ml-9 inline-block text-xs font-display font-bold text-green-arch underline underline-offset-2">
+                Ver la ficha completa del caso →
+              </a>
+            )}
 
             <div className="flex flex-wrap gap-2 pl-9">
               {project.area && <span className="flex items-center gap-1 bg-bone text-titanium text-[11px] px-2.5 py-1 rounded-full"><Ruler className="w-3 h-3" /> {project.area}</span>}
@@ -269,9 +342,14 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
                 <Bookmark className="w-6 h-6 text-carbon" fill={saved ? "currentColor" : "none"} strokeWidth={1.8} />
               </button>
             </div>
-            <p className="px-4 pt-2 font-display font-bold text-xs text-carbon">
-              {likes} {likes === 1 ? (lang === "en" ? "like" : "me gusta") : (lang === "en" ? "likes" : "me gusta")}
+            <p className="px-4 pt-2 text-xs text-carbon flex flex-wrap gap-x-3 gap-y-0.5">
+              <span className="font-display font-bold">{likes} me gusta</span>
+              <span className="text-titanium">{comments.length} {comments.length === 1 ? "comentario" : "comentarios"}</span>
+              <span className="text-titanium">Compartido {shares} {shares === 1 ? "vez" : "veces"}</span>
             </p>
+            {aviso && (
+              <p role="status" className="mx-4 mt-2 text-xs bg-carbon text-white rounded-lg px-3 py-2">{aviso}</p>
+            )}
 
             <form onSubmit={submitComment} className="flex items-center gap-2 px-4 py-3">
               <input value={name} onChange={e => setName(e.target.value)} placeholder={lang === "en" ? "Name" : "Nombre"}

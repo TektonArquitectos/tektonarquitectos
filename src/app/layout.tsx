@@ -5,6 +5,7 @@ import Header from "@/components/ui/Header";
 import Footer from "@/components/ui/Footer";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import MobileCtaBar from "@/components/ui/MobileCtaBar";
+import OrigenVisita from "@/components/analytics/OrigenVisita";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 
 const BASE_URL = "https://tektonarquitectos.com";
@@ -140,6 +141,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <WhatsAppFloat />
           <MobileCtaBar />
+          <OrigenVisita />
         </LanguageProvider>
       </body>
     </html>

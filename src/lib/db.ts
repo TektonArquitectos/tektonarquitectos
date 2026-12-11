@@ -1,6 +1,7 @@
 import { sql } from "@vercel/postgres";
 import { neonConfig } from "@neondatabase/serverless";
 import bcrypt from "bcryptjs";
+import { slugify } from "@/lib/taxonomia";
 import { PROJECTS, BLOG_SEED } from "@/lib/data";
 import { CATALOG_PROJECTS, CATALOG_MERGES, CATALOG_SEED_NAME } from "@/lib/catalogo";
 import { CATALOG_IA_UPDATES, CATALOG_IA_SEED_NAME } from "@/lib/catalogo-ia";
@@ -78,6 +79,14 @@ export function ensureSchema(): Promise<void> {
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
       `;
+      // Cada vez que alguien comparte un proyecto (botón «Compartir» del detalle).
+      await sql`
+        CREATE TABLE IF NOT EXISTS project_shares (
+          id SERIAL PRIMARY KEY,
+          project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+      `;
       await sql`
         CREATE TABLE IF NOT EXISTS blog_posts (
           id TEXT PRIMARY KEY,
@@ -122,6 +131,7 @@ export function ensureSchema(): Promise<void> {
 
       await seedCatalog();
       await seedCatalogIA();
+      await migrarV2();
 
       const { rows: blogRows } = await sql`SELECT COUNT(*)::int AS count FROM blog_posts;`;
       if (blogRows[0]?.count === 0) {
@@ -134,7 +144,11 @@ export function ensureSchema(): Promise<void> {
           `;
         }
       }
-    })();
+    })().catch((err) => {
+      // Si algo falla, se vuelve a intentar en la siguiente petición en vez de quedar roto.
+      schemaReady = null;
+      throw err;
+    });
   }
   return schemaReady;
 }
@@ -226,6 +240,98 @@ async function seedCatalogIA() {
     `;
   } catch (err) {
     console.warn("No se pudieron aplicar los renders hiperrealistas (se reintentará):", (err as Error).message);
+  }
+}
+
+/**
+ * Versión 2 del esquema: fichas de caso, solicitudes (leads) y su seguimiento.
+ * Solo AGREGA columnas y tablas (nada se borra), así los registros existentes
+ * siguen funcionando. Cada paso es idempotente.
+ */
+async function migrarV2() {
+  try {
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS slug TEXT;`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'publicado';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS profiles TEXT[] NOT NULL DEFAULT '{}';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS scope TEXT[] NOT NULL DEFAULT '{}';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS phase TEXT NOT NULL DEFAULT '';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS need TEXT NOT NULL DEFAULT '';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS decision TEXT NOT NULL DEFAULT '';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS result TEXT NOT NULL DEFAULT '';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS partners TEXT NOT NULL DEFAULT '';`;
+    await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_kinds JSONB NOT NULL DEFAULT '{}'::jsonb;`;
+
+    // URL permanente para cada proyecto que todavía no tenga una.
+    const { rows: sinSlug } = await sql`SELECT id, title FROM projects WHERE slug IS NULL OR slug = '' ORDER BY sort_order, created_at;`;
+    if (sinSlug.length) {
+      const { rows: usados } = await sql`SELECT slug FROM projects WHERE slug IS NOT NULL;`;
+      const ocupados = new Set(usados.map((r) => r.slug as string));
+      for (const p of sinSlug) {
+        const base = slugify(p.title as string);
+        let slug = base;
+        for (let n = 2; ocupados.has(slug); n++) slug = `${base}-${n}`;
+        ocupados.add(slug);
+        await sql`UPDATE projects SET slug = ${slug} WHERE id = ${p.id} AND (slug IS NULL OR slug = '');`;
+      }
+    }
+    try {
+      await sql`CREATE UNIQUE INDEX IF NOT EXISTS projects_slug_key ON projects (slug);`;
+    } catch {
+      // Otra instancia lo creó al mismo tiempo.
+    }
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS leads (
+        id SERIAL PRIMARY KEY,
+        submission_id TEXT NOT NULL UNIQUE,
+        nombre TEXT NOT NULL,
+        contacto TEXT NOT NULL,
+        necesidad TEXT NOT NULL DEFAULT '',
+        perfil TEXT NOT NULL DEFAULT '',
+        categoria TEXT NOT NULL DEFAULT '',
+        project_id TEXT,
+        project_title TEXT NOT NULL DEFAULT '',
+        servicio TEXT NOT NULL DEFAULT '',
+        formulario TEXT NOT NULL DEFAULT '',
+        pagina TEXT NOT NULL DEFAULT '',
+        aliado TEXT NOT NULL DEFAULT '',
+        primer_origen JSONB NOT NULL DEFAULT '{}'::jsonb,
+        ultimo_origen JSONB NOT NULL DEFAULT '{}'::jsonb,
+        detalles JSONB NOT NULL DEFAULT '{}'::jsonb,
+        acepta_marketing BOOLEAN NOT NULL DEFAULT false,
+        status TEXT NOT NULL DEFAULT 'recibida',
+        responsable TEXT NOT NULL DEFAULT '',
+        siguiente_accion TEXT NOT NULL DEFAULT '',
+        vence TEXT NOT NULL DEFAULT '',
+        motivo TEXT NOT NULL DEFAULT '',
+        reactivar TEXT NOT NULL DEFAULT '',
+        monto_contratado NUMERIC,
+        monto_cobrado NUMERIC,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS lead_events (
+        id SERIAL PRIMARY KEY,
+        lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+        tipo TEXT NOT NULL,
+        texto TEXT NOT NULL DEFAULT '',
+        autor TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value JSONB NOT NULL,
+        updated_by TEXT NOT NULL DEFAULT '',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+    `;
+  } catch (err) {
+    console.warn("Migración v2 incompleta (se reintentará):", (err as Error).message);
+    throw err;
   }
 }
 

@@ -1,11 +1,14 @@
 import { MetadataRoute } from "next";
+import { getPublicProjects } from "@/lib/projects";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://tektonarquitectos.com";
   const now = new Date();
-  return [
+  const fijas: MetadataRoute.Sitemap = [
     { url: base,                    lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
-    { url: `${base}/proyectos`,     lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/proyectos`,     lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
     { url: `${base}/servicios`,     lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/contacto`,      lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/nosotros`,      lastModified: now, changeFrequency: "monthly", priority: 0.7 },
@@ -14,4 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/aviso-privacidad`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/terminos`,      lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
+  // Solo fichas publicadas (canónicas). Los filtros del índice no generan URLs propias.
+  const fichas = (await getPublicProjects()).map((p) => ({
+    url: `${base}/proyectos/${p.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+  return [...fijas, ...fichas];
 }
