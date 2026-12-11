@@ -27,6 +27,18 @@ const nextConfig = {
       source: '/images/:path*',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
     }, {
+      // Índice, fichas y sitemap se generan con la base de datos. La CDN de Vercel
+      // guarda la página 60 s (y la renueva en segundo plano) para que cargue rápido;
+      // un cambio hecho en /admin se ve en la web en máximo un minuto.
+      source: '/proyectos/:path*',
+      headers: [{ key: 'Vercel-CDN-Cache-Control', value: 's-maxage=60, stale-while-revalidate=300' }],
+    }, {
+      source: '/proyectos',
+      headers: [{ key: 'Vercel-CDN-Cache-Control', value: 's-maxage=60, stale-while-revalidate=300' }],
+    }, {
+      source: '/sitemap.xml',
+      headers: [{ key: 'Vercel-CDN-Cache-Control', value: 's-maxage=3600, stale-while-revalidate=86400' }],
+    }, {
       source: '/(.*)',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
