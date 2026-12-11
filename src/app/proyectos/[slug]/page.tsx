@@ -11,9 +11,8 @@ import AccionesCaso from "@/components/projects/AccionesCaso";
 import EtiquetaImagen from "@/components/projects/EtiquetaImagen";
 import ConsultaRapida from "@/components/leads/ConsultaRapida";
 
-// Se genera al primer acceso y se renueva cada 5 min; al guardar en /admin se renueva al momento.
-export const revalidate = 300;
-export const dynamicParams = true;
+// Se genera en cada visita: una ficha retirada en /admin deja de verse al instante.
+export const dynamic = "force-dynamic";
 
 function resumen(p: DbProject): string {
   const base = p.need || p.description;

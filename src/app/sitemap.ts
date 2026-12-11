@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { getPublicProjects } from "@/lib/projects";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://tektonarquitectos.com";

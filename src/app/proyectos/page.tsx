@@ -4,8 +4,9 @@ import { aIndice } from "@/lib/indice";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { getPublicProjects } from "@/lib/projects";
 
-// El índice va en el HTML inicial; se renueva cada 5 min y al guardar en /admin.
-export const revalidate = 300;
+// El índice va en el HTML inicial y se genera en cada visita con los datos de la base:
+// así lo que se publica o retira en /admin se ve al momento.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Proyectos de arquitectura y construcción en Hidalgo",
