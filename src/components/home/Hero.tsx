@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import Link from 'next/link';
+import Image from 'next/image';
 import { trackWhatsAppClick } from '@/lib/analytics';
 import { enlaceWhatsApp, GARANTIAS_CONTACTO } from '@/lib/negocio';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
@@ -21,25 +22,42 @@ const fadeUp = (delay: number) => ({
 
 export default function Hero() {
   const [idx, setIdx] = useState(0);
+  // Solo la primera foto se descarga al abrir la página. Las otras dos se piden
+  // cuando la página ya terminó de cargar, para no competir con lo que el
+  // visitante ve primero.
+  const [cargarResto, setCargarResto] = useState(false);
   const { t } = useLanguage();
 
   useEffect(() => {
-    const iv = setInterval(() => setIdx(i => (i + 1) % SLIDES.length), 6500);
-    return () => clearInterval(iv);
+    const activar = () => setTimeout(() => setCargarResto(true), 1500);
+    if (document.readyState === 'complete') activar();
+    else window.addEventListener('load', activar, { once: true });
+    return () => window.removeEventListener('load', activar);
   }, []);
 
+  useEffect(() => {
+    if (!cargarResto) return;
+    const iv = setInterval(() => setIdx(i => (i + 1) % SLIDES.length), 6500);
+    return () => clearInterval(iv);
+  }, [cargarResto]);
+
   return (
-    <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden pt-24 pb-20 sm:pb-24">
-      {/* Fotos de fondo con efecto Ken Burns */}
-      {SLIDES.map((s, i) => (
+    <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden pt-24 pb-20 sm:pb-24 bg-carbon">
+      {/* Fotos de fondo con efecto Ken Burns, servidas por el optimizador de Next
+          (AVIF/WebP al tamaño de la pantalla, unos 80–100 KB en vez de varios MB) */}
+      {SLIDES.map((s, i) => (i === 0 || cargarResto) && (
         <motion.div
           key={s.img}
-          className="absolute inset-0"
+          className="absolute inset-0 overflow-hidden"
           initial={false}
           animate={{ opacity: i === idx ? 1 : 0 }}
           transition={{ duration: 1.2, ease: 'easeInOut' }}
         >
-          <div className={`absolute inset-0 bg-cover bg-center ${s.ken}`} style={{ backgroundImage: `url(${s.img})` }} />
+          <div className={`absolute inset-0 ${s.ken}`}>
+            <Image src={s.img} alt="" fill sizes="100vw" quality={70}
+              priority={i === 0} fetchPriority={i === 0 ? 'high' : 'low'}
+              className="object-cover object-center" />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/55 to-black/80" />
         </motion.div>
       ))}
@@ -96,7 +114,7 @@ export default function Hero() {
       {/* Puntos del carrusel */}
       <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
         {SLIDES.map((_, i) => (
-          <button key={i} onClick={() => setIdx(i)} aria-label={`Imagen ${i + 1}`}
+          <button key={i} onClick={() => { setCargarResto(true); setIdx(i); }} aria-label={`Imagen ${i + 1}`}
             className={`rounded-full transition-all duration-300 ${i === idx ? 'w-6 h-1.5 bg-gold' : 'w-1.5 h-1.5 bg-white/40 hover:bg-white/70'}`}
           />
         ))}

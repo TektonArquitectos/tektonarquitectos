@@ -42,9 +42,9 @@ export const metadata: Metadata = {
       "Diseño y construcción residencial, comercial e industrial en Hidalgo. Más de 200 proyectos entregados.",
     images: [
       {
-        url: "/images/og-image.png",
-        width: 1424,
-        height: 752,
+        url: "/images/og-image.jpg",
+        width: 1200,
+        height: 634,
         alt: "Tekton Arquitectos — Diseño y Construcción en Hidalgo",
       },
     ],
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     title: "Tekton Arquitectos | Construcción en Hidalgo",
     description:
       "Diseño y construcción residencial, comercial e industrial en Hidalgo. +200 proyectos entregados.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-image.jpg"],
   },
   robots: {
     index: true,
@@ -77,7 +77,7 @@ const jsonLd = {
   url: BASE_URL,
   telephone: "+52-771-196-4068",
   email: "tekton.arquitectos.tekton@gmail.com",
-  image: `${BASE_URL}/images/og-image.png`,
+  image: `${BASE_URL}/images/og-image.jpg`,
   logo: `${BASE_URL}/images/logo-full.png`,
   address: {
     "@type": "PostalAddress",
