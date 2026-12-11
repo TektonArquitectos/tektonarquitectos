@@ -23,6 +23,10 @@ const nextConfig = {
   // Security headers
   async headers() {
     return [{
+      // Imágenes del sitio: el navegador las guarda 7 días en vez de volver a pedirlas en cada visita
+      source: '/images/:path*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+    }, {
       source: '/(.*)',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },

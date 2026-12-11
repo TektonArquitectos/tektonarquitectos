@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
+import { optimizable } from '@/lib/img';
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart, MessageCircle, Send, Bookmark, X, ChevronLeft, ChevronRight,
@@ -150,7 +151,7 @@ export default function ProjectDetailModal({ project, onClose }: { project: Moda
           <div className="relative w-full aspect-square sm:aspect-auto sm:h-full">
             <AnimatePresence mode="wait">
               <motion.div key={imgIdx} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                <Image src={project.images[imgIdx]} alt={`${project.title} — Tekton Arquitectos`} fill className="object-cover" unoptimized />
+                <Image src={project.images[imgIdx]} alt={`${project.title} — Tekton Arquitectos`} fill sizes="(min-width: 640px) 520px, 100vw" quality={80} className="object-cover" unoptimized={!optimizable(project.images[imgIdx])} />
               </motion.div>
             </AnimatePresence>
 

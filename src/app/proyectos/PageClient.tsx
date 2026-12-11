@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { optimizable } from '@/lib/img';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import ScrollReveal from '@/components/ui/ScrollReveal';
@@ -84,7 +85,7 @@ export default function ProyectosPageClient() {
                   className="bg-white rounded-md overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
                 >
                   <div className="relative h-56 sm:h-72 overflow-hidden">
-                    <Image src={p.images[0]} alt={p.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized />
+                    <Image src={p.images[0]} alt={p.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={!optimizable(p.images[0])} />
                     <div className="absolute inset-0 bg-green-arch/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2">
                       <div className="w-11 h-11 rounded-full border-2 border-white flex items-center justify-center text-white text-lg">→</div>
                       <span className="text-white font-display font-semibold text-[11px] uppercase tracking-widest">{t.proyectos.verDetalle}</span>
@@ -135,7 +136,7 @@ export default function ProyectosPageClient() {
                   className="relative rounded-md overflow-hidden cursor-pointer group shadow-lg"
                 >
                   <div className="relative h-72 sm:h-80">
-                    <Image src={p.images[0]} alt={p.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized />
+                    <Image src={p.images[0]} alt={p.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={!optimizable(p.images[0])} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     <div className="absolute inset-0 bg-green-arch/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2">
                       <div className="w-11 h-11 rounded-full border-2 border-white flex items-center justify-center text-white text-lg">→</div>

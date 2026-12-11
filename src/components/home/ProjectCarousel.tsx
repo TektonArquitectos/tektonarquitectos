@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import Image from 'next/image';
+import { optimizable } from '@/lib/img';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import Link from 'next/link';
@@ -101,7 +102,7 @@ export default function ProjectCarousel() {
             >
               {/* Image */}
               <div className="relative h-[200px] sm:h-[250px] overflow-hidden">
-                <Image src={p.images[0]} alt={p.title + " — construcción en Hidalgo por Tekton Arquitectos"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized loading="lazy" />
+                <Image src={p.images[0]} alt={p.title + " — construcción en Hidalgo por Tekton Arquitectos"} fill sizes="(min-width: 640px) 400px, 300px" className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={!optimizable(p.images[0])} loading="lazy" />
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-green-arch/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2">
                   <div className="w-12 h-12 rounded-full border-2 border-white flex items-center justify-center text-white text-xl">→</div>
