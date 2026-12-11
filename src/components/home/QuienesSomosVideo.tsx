@@ -1,39 +1,17 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { CIFRAS } from '@/lib/negocio';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/LanguageContext';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 
-// Animated counter — same engine as StatsSection
-function AnimCounter({ value, delay = 0 }: { value: string; delay?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const [display, setDisplay] = useState('0');
-
-  const prefix = value.startsWith('+') ? '+' : '';
-  const numStr = value.replace(/[^0-9]/g, '');
-  const target = parseInt(numStr || '0', 10);
-
-  useEffect(() => {
-    if (!inView) return;
-    let raf: number;
-    const timer = setTimeout(() => {
-      const duration = 1600;
-      const start = performance.now();
-      const step = (now: number) => {
-        const prog = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - prog, 3);
-        setDisplay(prefix + Math.round(eased * target));
-        if (prog < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    }, delay * 1000);
-    return () => { clearTimeout(timer); cancelAnimationFrame(raf); };
-  }, [inView, target, prefix, delay]);
-
-  return <span ref={ref}>{display}</span>;
+// Muestra la cifra real desde el primer render. Antes arrancaba en «0» y solo
+// subía con JavaScript, así que sin JS (Google, conexiones lentas) se veía «0 Años».
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function AnimCounter({ value }: { value: string; delay?: number }) {
+  return <span>{value}</span>;
 }
 
 export default function QuienesSomosVideo() {
@@ -43,11 +21,9 @@ export default function QuienesSomosVideo() {
   const VIDEO_ID = 'JpudQm_q5JI';
   const THUMB = '/images/hero-2.jpg';
 
-  const miniStats = [
-    { n: '+8',   l: 'Años' },
-    { n: '+200', l: 'Proyectos' },
-    { n: '+500', l: 'Clientes' },
-  ];
+  // Mismas cifras que «Nuestra trayectoria» (src/lib/negocio.ts), sin la de premios.
+  const corto: Record<string, string> = { 'Años de experiencia': 'Años', 'Proyectos realizados': 'Proyectos', 'Clientes atendidos': 'Clientes' };
+  const miniStats = CIFRAS.filter(c => corto[c.etiqueta]).map(c => ({ n: c.valor, l: corto[c.etiqueta] }));
 
   return (
     <section className="bg-carbon py-16 sm:py-24">

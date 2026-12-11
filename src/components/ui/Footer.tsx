@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { trackWhatsAppClick } from '@/lib/analytics';
+import { REDES, TELEFONO_SECUNDARIO } from '@/lib/negocio';
 
 // Social SVG icons
 const FacebookIcon = () => (
@@ -41,12 +42,15 @@ export default function Footer() {
             </p>
             {/* Social */}
             <div className="flex gap-3 mt-5">
-              <a href="https://facebook.com" target="_blank" rel="noreferrer"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:bg-gold hover:border-gold hover:text-white transition-all duration-200"
-                aria-label="Facebook">
-                <FacebookIcon />
-              </a>
-              <a href="https://www.instagram.com/tektonarquitectos?igsi=MWlmN2g0M3EwYWZuZg==" target="_blank" rel="noreferrer"
+              {/* Facebook solo aparece cuando haya URL real en src/lib/negocio.ts */}
+              {REDES.facebook && (
+                <a href={REDES.facebook} target="_blank" rel="noreferrer"
+                  className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:bg-gold hover:border-gold hover:text-white transition-all duration-200"
+                  aria-label="Facebook">
+                  <FacebookIcon />
+                </a>
+              )}
+              <a href={REDES.instagram} target="_blank" rel="noreferrer"
                 className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:bg-gold hover:border-gold hover:text-white transition-all duration-200"
                 aria-label="Instagram">
                 <InstagramIcon />
@@ -86,6 +90,7 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-base mb-4 text-white">Contacto</h4>
             <p className="text-white/70 text-sm mb-2.5">📍 Presas Tezontepec de Aldama, Hidalgo</p>
             <a href="tel:+527711964068" className="block text-white/70 text-sm mb-2.5 hover:text-gold transition-colors">📞 771 196 4068</a>
+            <a href={TELEFONO_SECUNDARIO.href} className="block text-white/70 text-sm mb-2.5 hover:text-gold transition-colors">📞 {TELEFONO_SECUNDARIO.visible}</a>
             <p className="text-white/70 text-sm mb-2.5">✉️ tekton.arquitectos.tekton@gmail.com</p>
             <p className="text-white/70 text-sm">🕐 Lun – Vie: 9:00 – 18:00</p>
             <a href="https://wa.me/527711964068" target="_blank" rel="noreferrer"

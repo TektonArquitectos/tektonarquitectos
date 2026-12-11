@@ -35,7 +35,7 @@ export default function PrecotizadorPageClient() {
           </motion.p>
           <motion.div className="flex flex-wrap gap-2 justify-center"
             initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.55 }}>
-            {['Sin costo','Sin compromiso','Respuesta en 24h','Datos privados'].map(b=>(
+            {['Sin costo','Sin compromiso','Respuesta en 24 h hábiles','Datos privados'].map(b=>(
               <span key={b} className="bg-white/15 border border-white/25 text-white text-[11px] font-display font-semibold px-3 py-1 rounded-full">
                 ✓ {b}
               </span>

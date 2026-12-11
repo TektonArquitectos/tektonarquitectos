@@ -2,13 +2,28 @@ export type Lang = 'es' | 'en';
 
 export const translations = {
   es: {
-    nav: { inicio:'Inicio', proyectos:'Proyectos', servicios:'Servicios', nosotros:'Nosotros', contacto:'Contacto', cta:'Solicitar Consulta' },
+    nav: { inicio:'Inicio', proyectos:'Proyectos', servicios:'Servicios', nosotros:'Nosotros', contacto:'Contacto', cta:'Diagnóstico gratis' },
 
     hero: {
-      label: 'Tekton Arquitectos — Hidalgo, México',
-      title: 'Calidad que Perdura, Construida con Confianza',
-      sub: 'Del plano a la realidad, con transparencia total en cada etapa.',
-      cta1: 'Visualiza tu Proyecto', cta2: 'Ver Proyectos', scroll: 'Descubre más',
+      label: 'Arquitectura y construcción en Hidalgo',
+      title: 'Construye lo que imaginas, sin sorpresas en el camino',
+      sub: 'Ves tu proyecto en 3D antes de empezar, conoces el presupuesto desglosado y sabes cómo avanza tu obra. Del plano a la realidad, con un solo equipo.',
+      cta1: 'Recibe tu diagnóstico gratis', cta2: 'Escríbenos por WhatsApp', cta3: 'Ver proyectos', scroll: 'Descubre más',
+    },
+
+    // Sección de miedos frecuentes → cómo los resuelve el proceso de Tekton.
+    // Cada respuesta se apoya en un paso del proceso que ya publica el sitio (PROCESS_STEPS en data.ts).
+    miedos: {
+      label: 'Sabemos lo que te preocupa',
+      title: 'Construir no tiene por qué darte miedo',
+      sub: 'Una obra es una de las inversiones más grandes de tu vida. Por eso nuestro proceso está pensado para que tengas el control en cada etapa.',
+      items: [
+        { miedo: '«¿Y si el presupuesto se dispara?»', respuesta: 'Antes de empezar recibes un desglose claro de costos, materiales y tiempos. Sabes qué incluye y qué no, sin cargos escondidos.' },
+        { miedo: '«¿Y si no queda como lo imaginé?»', respuesta: 'Diseñamos tus planos y renders 3D fotorrealistas para que veas tu proyecto y lo ajustes antes de poner el primer ladrillo.' },
+        { miedo: '«¿Y si la obra se retrasa y nadie me avisa?»', respuesta: 'Te enviamos reportes de avance durante la construcción. Siempre sabes en qué etapa va tu obra y con quién hablar.' },
+        { miedo: '«¿Y si al terminar aparecen problemas?»', respuesta: 'Recibes tu espacio con garantía por escrito y seguimiento después de la entrega. No desaparecemos al cerrar la obra.' },
+      ],
+      cta: 'Platícanos tu proyecto, sin compromiso',
     },
 
     esencia: {
@@ -33,16 +48,16 @@ export const translations = {
     },
 
     precot: {
-      title:'Visualiza tu Próximo Proyecto',
-      sub:'Completa el diagnóstico gratuito. Un asesor te contactará en menos de 24 horas.',
+      title:'Recibe tu diagnóstico gratuito',
+      sub:'Responde 6 preguntas rápidas sobre tu proyecto. Un asesor te contacta en menos de 24 horas hábiles, sin costo y sin compromiso.',
       hoverHint:'Pasa el cursor para ver el resultado', tapHint:'Toca para ver el resultado',
       step1title:'¿Qué tipo de proyecto tienes en mente?', step1sub:'Selecciona la opción que mejor describe tu idea.',
       step2title:'¿Ya cuentas con el terreno?',           step2sub:'Esto nos ayuda a preparar la mejor asesoría para ti.',
       step3title:'¿Qué dimensiones tendrá tu proyecto?',  step3sub:'Una estimación aproximada es suficiente.',
-      step4title:'¿Qué estilo visual te inspira?',        step4sub:'Selecciona hasta 3 imágenes.',
-      step5title:'¿En qué rango de inversión está tu proyecto?', step5sub:'Tu privacidad está garantizada.',
-      step6title:'¡Tu perfil está casi listo!',            step6sub:'Un asesor se contactará en menos de 24 horas.',
-      next:'Siguiente →', back:'← Atrás', send:'Agendar mi Consulta ✦',
+      step4title:'¿Qué estilo visual te inspira?',        step4sub:'Opcional: elige hasta 3 imágenes o continúa sin elegir.',
+      step5title:'¿En qué rango de inversión está tu proyecto?', step5sub:'Es solo una referencia para orientarte mejor. Tus datos son privados.',
+      step6title:'¡Tu perfil está casi listo!',            step6sub:'Al enviar se abre WhatsApp con el resumen de tu proyecto. Un asesor te responde en menos de 24 horas hábiles.',
+      next:'Siguiente →', back:'← Atrás', send:'Enviar mi proyecto por WhatsApp',
       terreno1t:'Sí, ya tengo terreno', terreno1s:'Listo para construir',
       terreno2t:'Aún no tengo',         terreno2s:'Necesito asesoría para encontrarlo',
       inv1:'$500k – $1M MXN',  inv1s:'Opciones inteligentes y accesibles',
@@ -52,8 +67,9 @@ export const translations = {
       nombre:'Nombre completo', tel:'WhatsApp / Teléfono', notas:'Algo más (opcional)',
       notasPlaceholder:'Ubicación, ideas, plazos…',
       privacy:'Acepto el uso de mis datos para contactarme.',
-      successTitle:'¡Todo listo! Te contactamos pronto.',
-      successSub:'En menos de 24 horas hábiles, un asesor se comunicará contigo.',
+      successTitle:'Solo falta enviar el mensaje en WhatsApp',
+      successSub:'Abrimos WhatsApp con el resumen de tu proyecto. Envíalo y un asesor te responde en menos de 24 horas hábiles.',
+      reopenWa:'¿No se abrió WhatsApp? Ábrelo aquí',
       seeProjects:'Ver Nuestros Proyectos',
       summary:'Tu selección', tipKey:'Tipo', terrenoKey:'Terreno', escalaKey:'Escala', invKey:'Inversión',
       stepOf:'de', beforeLabel:'Antes', afterLabel:'Después',
@@ -156,17 +172,17 @@ export const translations = {
       infoTitle:'Información de Contacto',
       loc:'Ubicación', locVal:'Presas Tezontepec de Aldama, Hidalgo',
       phone:'Teléfono / WhatsApp', email:'Correo Electrónico', hours:'Horario',
-      hoursVal:'Lun – Vie: 9:00 – 18:00 | Sáb: 9:00 – 14:00',
+      hoursVal:'Lun – Vie: 9:00 – 18:00',
       coverage:'Cobertura', coverageVal:'Hidalgo · San Luis Potosí · Puebla',
-      fast:'Respuesta en menos de 24 horas', fastSub:'Revisamos todos los mensajes de lunes a sábado.',
+      fast:'Respuesta en menos de 24 horas hábiles', fastSub:'Revisamos todos los mensajes de lunes a viernes.',
       precotAlt:'¿Quieres una asesoría más detallada?', precotAltSub:'Completa el Pre-Cotizador en 5 minutos.',
       usePrecot:'Usar el Pre-Cotizador →',
     },
 
     cta: {
-      title:'¿Listo para Construir el Futuro?',
-      sub:'Da el primer paso. Nuestro equipo está listo para convertir tu visión en realidad.',
-      btn1:'Solicitar Consulta Gratuita', btn2:'Chatear por WhatsApp',
+      title:'Tu proyecto empieza con una plática',
+      sub:'Cuéntanos qué quieres construir o remodelar. Te orientamos sobre el siguiente paso, sin costo y sin compromiso.',
+      btn1:'Recibir mi diagnóstico gratis', btn2:'Escribir por WhatsApp',
     },
 
     blog: { title:'Blog de Construcción', sub:'Consejos expertos, tendencias de diseño y guías prácticas.' },

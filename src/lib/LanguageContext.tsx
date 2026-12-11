@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, ReactNode } from 'react';
 import { translations } from '@/lib/translations';
 
 export type Lang = 'es' | 'en';
@@ -17,27 +17,15 @@ const LanguageContext = createContext<LangCtx>({
 });
 
 /**
- * Detecta el idioma del navegador y muestra el sitio automáticamente
- * en ese idioma (ya no hay botón manual). Español es el idioma por
- * defecto para cualquier idioma que no sea inglés.
+ * El sitio se muestra siempre en español. Antes se cambiaba a inglés si el
+ * navegador estaba en inglés, y eso dejaba páginas a medio traducir (por
+ * ejemplo el precotizador, con preguntas en inglés y botones en español).
+ * Los textos en inglés se conservan en translations.ts por si algún día se
+ * publica una versión en inglés con su propia URL.
  */
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('es');
-
-  useEffect(() => {
-    try {
-      const browserLangs = navigator.languages && navigator.languages.length
-        ? navigator.languages
-        : [navigator.language];
-      const isEnglish = browserLangs.some(l => l.toLowerCase().startsWith('en'));
-      setLangState(isEnglish ? 'en' : 'es');
-    } catch {
-      setLangState('es');
-    }
-  }, []);
-
   return (
-    <LanguageContext.Provider value={{ lang, t: translations[lang] }}>
+    <LanguageContext.Provider value={{ lang: 'es', t: translations.es }}>
       {children}
     </LanguageContext.Provider>
   );

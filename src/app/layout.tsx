@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/lib/LanguageContext";
 import Header from "@/components/ui/Header";
 import Footer from "@/components/ui/Footer";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
+import MobileCtaBar from "@/components/ui/MobileCtaBar";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 
 const BASE_URL = "https://tektonarquitectos.com";
@@ -97,16 +98,11 @@ const jsonLd = {
       opens: "09:00",
       closes: "18:00",
     },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: "Saturday",
-      opens: "09:00",
-      closes: "14:00",
-    },
   ],
   sameAs: [
-    "https://www.facebook.com/tektonarquitectos",
-    "https://www.instagram.com/tekton_arquitectos",
+    // POR CONFIRMAR: agregar aquí la URL real de la página de Facebook.
+    "https://www.instagram.com/tektonarquitectos",
+    "https://www.tiktok.com/@tekton.arquitecto",
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
@@ -143,6 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <Footer />
           <WhatsAppFloat />
+          <MobileCtaBar />
         </LanguageProvider>
       </body>
     </html>

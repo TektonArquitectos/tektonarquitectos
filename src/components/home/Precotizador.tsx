@@ -108,6 +108,7 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
   const [done, setDone] = useState(false);
   const [answers, setAnswers] = useState<Answers>({ tipo:'', terreno:'', escala:'', estilos:[], inversion:'' });
   const [form, setForm] = useState({ nombre:'', tel:'', notas:'' });
+  const [waUrl, setWaUrl] = useState('');
 
   // % que inicia el pre-cotizador: primera vez que avanza del paso 1 al 2
   const goToStep = (n: number) => {
@@ -150,25 +151,32 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
       answers.inversion ? `Mi presupuesto es de *${answers.inversion}*.` : '',
       notasTxt,
       `Mi WhatsApp / teléfono: ${form.tel}.`,
-      `¡Quisiera agendar una consulta! 🏗️`,
+      `Me gustaría que revisen mi proyecto. 🏗️`,
     ].filter(Boolean).join(' ');
-    const msg = encodeURIComponent(msgText);
-    setTimeout(() => {
-      window.open(`https://wa.me/527711964068?text=${msg}`, '_blank');
-      trackPrecotizadorComplete(source, { project_type: answers.tipo, scale: answers.escala, investment: answers.inversion });
-      trackWhatsAppClick('precotizador_complete');
-      setDone(true);
-    }, 400);
+    const url = `https://wa.me/527711964068?text=${encodeURIComponent(msgText)}`;
+    // Se abre dentro del mismo clic: si se abre después (con setTimeout), los
+    // navegadores de celular lo bloquean como ventana emergente y el cliente se pierde.
+    window.open(url, '_blank');
+    setWaUrl(url);
+    trackPrecotizadorComplete(source, { project_type: answers.tipo, scale: answers.escala, investment: answers.inversion });
+    trackWhatsAppClick('precotizador_complete');
+    setDone(true);
   };
 
   if (done) return (
     <motion.div className="text-center py-8 sm:py-12 px-4" initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }}>
       <div className="w-14 h-14 rounded-full bg-green-cta/15 text-green-cta text-2xl flex items-center justify-center mx-auto mb-4">✓</div>
       <h3 className="font-display font-bold text-lg sm:text-xl text-carbon mb-2">{t.precot.successTitle}</h3>
-      <p className="text-titanium text-sm mb-6 max-w-xs mx-auto">{t.precot.successSub}</p>
-      <a href="/proyectos" className="inline-block bg-green-cta text-white font-display font-bold text-sm px-6 py-3 rounded-lg hover:bg-green-arch transition-colors">
-        {t.precot.seeProjects}
-      </a>
+      <p className="text-titanium text-sm mb-6 max-w-sm mx-auto">{t.precot.successSub}</p>
+      <div className="flex flex-col items-center gap-3">
+        <a href={waUrl} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-2 bg-[#25D366] text-white font-display font-bold text-sm px-6 py-3 rounded-lg hover:bg-[#1fa854] transition-colors">
+          {t.precot.reopenWa}
+        </a>
+        <a href="/proyectos" className="text-sm text-green-arch font-semibold underline underline-offset-2">
+          {t.precot.seeProjects}
+        </a>
+      </div>
     </motion.div>
   );
 
@@ -333,7 +341,7 @@ export default function Precotizador({ initialTipo='' }: { initialTipo?:string }
           {/* Summary */}
           <div className="bg-bone rounded-xl p-3 mb-4 text-xs space-y-1.5">
             {[
-              ['🏗️', 'Tipo',       answers.tipo || '—'],
+              ['🏗️', 'Tipo',       PRECOT_TYPES.find(p => p.id === answers.tipo)?.label || answers.tipo || '—'],
               ['📐', 'Escala',     answers.escala || '—'],
               ['💰', 'Inversión',  answers.inversion || '—'],
             ].map(([icon,key,val]) => (
