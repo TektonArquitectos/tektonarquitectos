@@ -1,6 +1,7 @@
 import { ensureSchema, sql, toPgArray } from "@/lib/db";
 import { PROJECTS as STATIC_PROJECTS, Project } from "@/lib/data";
 import { CATALOG_PROJECTS, CATALOG_MERGES } from "@/lib/catalogo";
+import { CATALOG_IA_UPDATES } from "@/lib/catalogo-ia";
 
 export interface DbProject {
   id: string;
@@ -34,11 +35,12 @@ function rowToProject(row: any): DbProject {
 
 function staticFallback(): DbProject[] {
   const extra = new Map(CATALOG_MERGES.map((m) => [m.id, m.images]));
+  const ia = new Map(CATALOG_IA_UPDATES.map((u) => [u.id, u]));
   return [...STATIC_PROJECTS, ...CATALOG_PROJECTS].map((p) => ({
     id: p.id,
     title: p.title,
-    description: p.description,
-    images: [...p.images, ...(extra.get(p.id) ?? []).filter((i) => !p.images.includes(i))],
+    description: ia.get(p.id)?.description ?? p.description,
+    images: ia.get(p.id)?.images ?? [...p.images, ...(extra.get(p.id) ?? []).filter((i) => !p.images.includes(i))],
     location: p.location,
     area: p.area,
     year: p.year,

@@ -3,6 +3,7 @@ import { neonConfig } from "@neondatabase/serverless";
 import bcrypt from "bcryptjs";
 import { PROJECTS, BLOG_SEED } from "@/lib/data";
 import { CATALOG_PROJECTS, CATALOG_MERGES, CATALOG_SEED_NAME } from "@/lib/catalogo";
+import { CATALOG_IA_UPDATES, CATALOG_IA_SEED_NAME } from "@/lib/catalogo-ia";
 
 // ─────────────────────────────────────────────────────────────
 // Capa de acceso a datos (Vercel Postgres).
@@ -120,6 +121,7 @@ export function ensureSchema(): Promise<void> {
       }
 
       await seedCatalog();
+      await seedCatalogIA();
 
       const { rows: blogRows } = await sql`SELECT COUNT(*)::int AS count FROM blog_posts;`;
       if (blogRows[0]?.count === 0) {
@@ -192,6 +194,38 @@ async function seedCatalog() {
     `;
   } catch (err) {
     console.warn("No se pudo agregar el catálogo de proyectos (se reintentará):", (err as Error).message);
+  }
+}
+
+/**
+ * Cambia, UNA sola vez, la galería de cada proyecto del catálogo por sus renders
+ * hiperrealistas y actualiza su descripción. Solo toca los proyectos que siguen
+ * existiendo; si un admin los cambia después, el cambio se respeta.
+ * Requiere que el catálogo ya esté sembrado; si no, se reintenta en el siguiente arranque.
+ */
+async function seedCatalogIA() {
+  try {
+    const { rows: base } = await sql`SELECT 1 FROM content_seeds WHERE name = ${CATALOG_SEED_NAME};`;
+    if (base.length === 0) return;
+    const { rows: done } = await sql`SELECT 1 FROM content_seeds WHERE name = ${CATALOG_IA_SEED_NAME};`;
+    if (done.length > 0) return;
+
+    for (const p of CATALOG_IA_UPDATES) {
+      await sql`
+        UPDATE projects
+        SET images = ${toPgArray(p.images)}::text[],
+            description = ${p.description},
+            updated_at = now()
+        WHERE id = ${p.id};
+      `;
+    }
+
+    await sql`
+      INSERT INTO content_seeds (name) VALUES (${CATALOG_IA_SEED_NAME})
+      ON CONFLICT (name) DO NOTHING;
+    `;
+  } catch (err) {
+    console.warn("No se pudieron aplicar los renders hiperrealistas (se reintentará):", (err as Error).message);
   }
 }
 
