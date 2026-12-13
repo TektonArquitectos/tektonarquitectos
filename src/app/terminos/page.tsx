@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Términos y Condiciones | Tekton Arquitectos",
     description: "Términos y condiciones de uso del sitio web de Tekton Arquitectos en Hidalgo.",
-    url: "https://tektonarquitectos.com/terminos",
+    url: "/terminos",
   },
 };
 

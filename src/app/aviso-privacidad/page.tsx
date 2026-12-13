@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Aviso de Privacidad | Tekton Arquitectos",
     description: "Cómo Tekton Arquitectos recaba, usa y protege tus datos personales.",
-    url: "https://tektonarquitectos.com/aviso-privacidad",
+    url: "/aviso-privacidad",
   },
 };
 

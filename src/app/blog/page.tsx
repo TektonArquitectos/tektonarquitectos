@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Blog de Construcción y Arquitectura | Tekton Arquitectos",
     description: "Consejos, tendencias y guías de construcción para proyectos en Hidalgo.",
-    url: "https://tektonarquitectos.com/blog",
+    url: "/blog",
   },
 };
 

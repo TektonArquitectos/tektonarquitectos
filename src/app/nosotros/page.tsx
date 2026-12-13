@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Quiénes Somos | Tekton Arquitectos en Hidalgo",
     description: "Más de 8 años construyendo sueños en Hidalgo con el equipo de Tekton Arquitectos.",
-    url: "https://tektonarquitectos.com/nosotros",
+    url: "/nosotros",
   },
 };
 

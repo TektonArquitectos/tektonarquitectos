@@ -1,10 +1,11 @@
 import { MetadataRoute } from "next";
 import { getPublicProjects } from "@/lib/projects";
+import { SITE_URL } from "@/lib/sitio";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = "https://tektonarquitectos.com";
+  const base = SITE_URL;
   const now = new Date();
   const fijas: MetadataRoute.Sitemap = [
     { url: base,                    lastModified: now, changeFrequency: "weekly",  priority: 1.0 },

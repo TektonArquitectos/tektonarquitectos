@@ -10,6 +10,7 @@ import GaleriaCaso from "@/components/projects/GaleriaCaso";
 import AccionesCaso from "@/components/projects/AccionesCaso";
 import EtiquetaImagen from "@/components/projects/EtiquetaImagen";
 import ConsultaRapida from "@/components/leads/ConsultaRapida";
+import { SITE_URL } from "@/lib/sitio";
 
 // Se genera en cada visita: una ficha retirada en /admin deja de verse al instante.
 export const dynamic = "force-dynamic";
@@ -77,9 +78,25 @@ export default async function FichaProyecto({ params }: { params: { slug: string
     area: p.area, year: p.year, category: p.category, badge: p.badge, likes: p.likes, comments: p.comments,
   };
 
+  // Datos estructurados del caso para que Google lo relacione con Tekton y su ubicación.
+  const absoluta = (src: string) => (src.startsWith("http") ? src : `${SITE_URL}${src}`);
+  const casoJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: p.title,
+    description: resumen(p),
+    url: `${SITE_URL}/proyectos/${p.slug}`,
+    inLanguage: "es-MX",
+    genre: labelDe(CATEGORIAS, p.category),
+    ...(p.images.length ? { image: p.images.slice(0, 6).map(absoluta) } : {}),
+    ...(p.location ? { locationCreated: { "@type": "Place", name: p.location } } : {}),
+    creator: { "@type": "LocalBusiness", "@id": SITE_URL, name: "Tekton Arquitectos, Diseño e Ingeniería" },
+  };
+
   return (
     <>
       <BreadcrumbJsonLd items={[{ name: "Proyectos", path: "/proyectos" }, { name: p.title, path: `/proyectos/${p.slug}` }]} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(casoJsonLd).replace(/</g, "\\u003c") }} />
       <article className="bg-bone pt-24 sm:pt-32 pb-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-8">
           <nav aria-label="Migas de pan" className="text-xs text-titanium mb-4">
