@@ -8,7 +8,9 @@ import MobileCtaBar from "@/components/ui/MobileCtaBar";
 import OrigenVisita from "@/components/analytics/OrigenVisita";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 
-const BASE_URL = "https://tektonarquitectos.com";
+import { SITE_URL } from "@/lib/sitio";
+
+const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

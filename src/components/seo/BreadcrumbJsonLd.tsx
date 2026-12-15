@@ -1,4 +1,6 @@
-const BASE_URL = "https://tektonarquitectos.com";
+import { SITE_URL } from "@/lib/sitio";
+
+const BASE_URL = SITE_URL;
 
 interface Crumb {
   name: string;

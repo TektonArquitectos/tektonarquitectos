@@ -168,7 +168,7 @@ export default function NosotrosPageClient() {
                 viewport={{ once:true }} transition={{ delay:i*0.08, duration:0.55, ease:[0.22,1,0.36,1] }}
                 className="bg-white/8 rounded-2xl p-5 sm:p-6 text-center border border-white/10 hover:bg-white/12 hover:-translate-y-1 transition-all duration-300">
                 <div className="flex justify-center mb-3 sm:mb-4">{ValueIcons[i]}</div>
-                <h4 className="font-display font-bold text-sm sm:text-base text-white mb-2">{v.title}</h4>
+                <h3 className="font-display font-bold text-sm sm:text-base text-white mb-2">{v.title}</h3>
                 <p className="text-white/60 text-xs leading-relaxed">{v.desc}</p>
               </motion.div>
             ))}
@@ -193,7 +193,7 @@ export default function NosotrosPageClient() {
                 className="bg-bone rounded-2xl p-6 border-t-3 border-gold shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300"
                 style={{ borderTopWidth:3, borderTopColor:'#C9A86A' }}>
                 <p className="font-display font-bold text-gold text-xs tracking-[3px] uppercase mb-3">{a.year}</p>
-                <h4 className="font-display font-bold text-sm sm:text-base text-carbon mb-2 leading-snug">{a.name}</h4>
+                <h3 className="font-display font-bold text-sm sm:text-base text-carbon mb-2 leading-snug">{a.name}</h3>
                 <p className="text-titanium text-xs leading-relaxed">{a.desc}</p>
               </motion.div>
             ))}

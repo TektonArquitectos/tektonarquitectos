@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Tekton Arquitectos | Construcción de Calidad en Hidalgo",
     description: "Diseño y construcción en Hidalgo. Residencial, comercial e industrial. +200 proyectos.",
-    url: "https://tektonarquitectos.com",
+    url: "/",
   },
 };
 

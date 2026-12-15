@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Contacto | Tekton Arquitectos — Tezontepec de Aldama, Hidalgo",
     description: "WhatsApp: 771 196 4068. Visítanos en Tezontepec de Aldama, Hidalgo.",
-    url: "https://tektonarquitectos.com/contacto",
+    url: "/contacto",
   },
 };
 

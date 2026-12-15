@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     title: "Servicios de Construcción en Hidalgo | Tekton Arquitectos",
     description:
       "Diseño de casas, remodelaciones, interiores, créditos INFONAVIT y más en Hidalgo.",
-    url: "https://tektonarquitectos.com/servicios",
+    url: "/servicios",
   },
 };
 

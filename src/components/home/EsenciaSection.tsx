@@ -58,7 +58,7 @@ export default function EsenciaSection() {
               whileHover={{ borderBottomColor:'#C9A86A' }}
             >
               <div className="flex justify-center mb-4 sm:mb-5">{icons[i]}</div>
-              <h4 className="font-display font-bold text-base sm:text-lg text-carbon mb-3">{c.title}</h4>
+              <h3 className="font-display font-bold text-base sm:text-lg text-carbon mb-3">{c.title}</h3>
               <p className="text-titanium text-sm leading-relaxed">{c.desc}</p>
             </motion.div>
           ))}
